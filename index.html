@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Figures</title>
+  <style>
+    :root {
+      --bg: #12062a;
+      --card: #3037c8;
+      --card-2: #3d49db;
+      --line: #20d8ff;
+      --text: #ffffff;
+      --muted: #d6dcff;
+      --btn1: #ff4ff0;
+      --btn2: #8d40ff;
+      --shadow: 0 16px 34px rgba(0,0,0,.28);
+      --green: #44e38d;
+      --green-2: #1dbb69;
+      --gold: #ffd86b;
+      --danger: #ff6b8f;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #2d1168 0%, #12062a 58%, #0a0318 100%);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      padding: 14px 14px 110px;
+      position: relative;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 10px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .section-link {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card-2), var(--card));
+      border: 3px solid var(--line);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 0 0 3px rgba(32,216,255,.12), var(--shadow);
+    }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, #87d4ff, #4aa4ff);
+      border: 2px solid rgba(255,255,255,.2);
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card h3 {
+      margin: 2px 0 6px;
+      font-size: 18px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .card p {
+      margin: 0;
+      text-align: center;
+      color: #eef2ff;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 8px 0 10px;
+    }
+
+    .tag {
+      background: rgba(255,255,255,.11);
+      border: 1px solid rgba(255,255,255,.16);
+      color: white;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .mini-btn,
+    .main-continue {
+      border: none;
+      color: white;
+      font-weight: 800;
+      border-radius: 14px;
+      padding: 13px 16px;
+      cursor: pointer;
+      transition: transform .18s ease, opacity .18s ease, filter .18s ease;
+      background: linear-gradient(180deg, var(--btn1), var(--btn2));
+      box-shadow: 0 10px 20px rgba(141,64,255,.32);
+    }
+
+    .mini-btn:active,
+    .main-continue:active { transform: scale(.98); }
+
+    .mini-btn {
+      min-width: 150px;
+    }
+
+    .mini-btn.added {
+      background: linear-gradient(180deg, var(--green), var(--green-2));
+      box-shadow: 0 10px 20px rgba(29,187,105,.28);
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: min(402px, calc(100vw - 28px));
+      background: rgba(14, 7, 31, .92);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+
+    .bottom-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .selected-count {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .main-continue {
+      width: 100%;
+      min-height: 50px;
+      font-size: 16px;
+    }
+
+    .main-continue:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      filter: grayscale(.2);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 94px;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(14, 7, 31, .95);
+      color: white;
+      padding: 11px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      opacity: 0;
+      transition: all .25s ease;
+      pointer-events: none;
+      z-index: 30;
+      text-align: center;
+      max-width: calc(100vw - 30px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .overlay,
+    .success-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      z-index: 50;
+    }
+
+    .overlay.show,
+    .success-screen.show {
+      display: flex;
+    }
+
+    .overlay {
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 3, 20, .86);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+    }
+
+    .loader-card {
+      width: min(420px, 100%);
+      background: linear-gradient(180deg, rgba(43, 18, 97, .95), rgba(24, 9, 54, .98));
+      border: 2px solid rgba(32, 216, 255, .35);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 24px 18px 20px;
+      text-align: center;
+    }
+
+    .loader-title {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .loader-sub {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .progress-wrap {
+      position: relative;
+      width: 100%;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.16);
+      overflow: visible;
+      margin: 18px 0 16px;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffcc5c, #44e38d);
+      transition: width .12s linear;
+    }
+
+    .runner {
+      position: absolute;
+      top: -38px;
+      left: 0%;
+      transform: translateX(-50%);
+      font-size: 34px;
+      transition: left .12s linear;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,.28));
+    }
+
+    .progress-text {
+      font-size: 14px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .success-screen {
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(54, 17, 112, .95), rgba(8, 3, 22, .98));
+      overflow: hidden;
+    }
+
+    .success-content {
+      position: relative;
+      text-align: center;
+      z-index: 2;
+      padding: 20px;
+    }
+
+    .checkmark {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, var(--green), var(--green-2));
+      box-shadow: 0 18px 42px rgba(29,187,105,.35);
+      font-size: 82px;
+      font-weight: 900;
+      animation: popIn .45s ease;
+    }
+
+    .success-title {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+      margin-bottom: 8px;
+    }
+
+    .success-sub {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 300px;
+      line-height: 1.45;
+    }
+
+    .confetti {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 18px;
+      border-radius: 4px;
+      opacity: .95;
+      animation: confettiFall 2.4s linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (min-width: 700px) {
+      .app { max-width: 760px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bottom-bar { width: min(500px, calc(100vw - 40px)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="section-head">
+      <div class="section-title">Figures</div>
+      <div class="section-link">mobile catalog</div>
+    </div>
+
+    <section class="grid" id="cards">
+      <article class="card">
+        <div class="thumb">
+          <img src="https://i.ibb.co/LdZQZMvH/image.png" alt="Nuclear Dino" />
+        </div>
+        <div class="tag-row">
+          <span class="tag">Adventure</span>
+          <span class="tag">Starter</span>
+        </div>
+        <h3>Nuclear Dino</h3>
+        <p>A bright Roblox-style figure for action and adventure game concepts with a bold visual identity.</p>
+        <div class="card-footer">
+          <button class="mini-btn" data-figure="Nuclear Dino">Add</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb">
+          <img src="https://i.ibb.co/jZyG5Pwd/image.png" alt="Esok Salam" />
+        </div>
+        <div class="tag-row">
+          <span class="tag">Viral</span>
+          <span class="tag">Arcade</span>
+        </div>
+        <h3>Esok Salam</h3>
+        <p>A playful character concept for viral mini-games, social lobbies, and fun Roblox-inspired mobile pages.</p>
+        <div class="card-footer">
+          <button class="mini-btn" data-figure="Esok Salam">Add</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb">
+          <img src="https://i.ibb.co/jP3snvtL/image.png" alt="Block Wizard" />
+        </div>
+        <div class="tag-row">
+          <span class="tag">Fantasy</span>
+          <span class="tag">Magic</span>
+        </div>
+        <h3>Block Wizard</h3>
+        <p>A fantasy-themed figure designed for magic worlds, roleplay servers, and creative simulator ideas.</p>
+        <div class="card-footer">
+          <button class="mini-btn" data-figure="Block Wizard">Add</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb">
+          <img src="https://i.ibb.co/gbQV0S5J/image.png" alt="Lucky Builder" />
+        </div>
+        <div class="tag-row">
+          <span class="tag">Tycoon</span>
+          <span class="tag">Builder</span>
+        </div>
+        <h3>Lucky Builder</h3>
+        <p>A builder-style figure that works well for tycoon games, onboarding screens, and fast call-to-action layouts.</p>
+        <div class="card-footer">
+          <button class="mini-btn" data-figure="Lucky Builder">Add</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb">
+          <img src="https://i.ibb.co/xSthcGGz/image.png" alt="Shadow Runner" />
+        </div>
+        <div class="tag-row">
+          <span class="tag">Stealth</span>
+          <span class="tag">Speed</span>
+        </div>
+        <h3>Shadow Runner</h3>
+        <p>A sleek figure for stealth missions, fast obstacle games, and dark futuristic Roblox-inspired experiences.</p>
+        <div class="card-footer">
+          <button class="mini-btn" data-figure="Shadow Runner">Add</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb">
+          <img src="https://i.ibb.co/3YNttqmr/image.png" alt="Pixel Raider" />
+        </div>
+        <div class="tag-row">
+          <span class="tag">Battle</span>
+          <span class="tag">PvP</span>
+        </div>
+        <h3>Pixel Raider</h3>
+        <p>A combat-ready figure made for battle arenas, team modes, and high-energy character selection screens.</p>
+        <div class="card-footer">
+          <button class="mini-btn" data-figure="Pixel Raider">Add</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-top">
+      <div class="selected-count" id="selectedCount">0 games added</div>
+      <div class="section-link">ready to continue</div>
+    </div>
+    <button class="main-continue" id="continueBtn" disabled>Continue</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="overlay" id="loadingOverlay">
+    <div class="loader-card">
+      <div class="loader-title">Creating your game...</div>
+      
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="runner" id="runner">🏃</div>
+      </div>
+      <div class="progress-text" id="progressText">0%</div>
+    </div>
+  </div>
+
+  <div class="success-screen" id="successScreen">
+    <div class="success-content">
+      <div class="checkmark">✓</div>
+      
+      
+    </div>
+  </div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    const selectedCount = document.getElementById('selectedCount');
+    const continueBtn = document.getElementById('continueBtn');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const successScreen = document.getElementById('successScreen');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const runner = document.getElementById('runner');
+
+    const selectedFigures = new Set();
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1800);
+    }
+
+    function updateBottomBar() {
+      const count = selectedFigures.size;
+      selectedCount.textContent = `${count} game${count === 1 ? '' : 's'} added`;
+      continueBtn.disabled = count === 0;
+    }
+
+    document.querySelectorAll('.mini-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        const figure = button.getAttribute('data-figure');
+
+        if (selectedFigures.has(figure)) {
+          selectedFigures.delete(figure);
+          button.classList.remove('added');
+          button.textContent = 'Add';
+          showToast(`${figure} removed`);
+        } else {
+          selectedFigures.add(figure);
+          button.classList.add('added');
+          button.textContent = 'Added';
+          showToast(`${figure} added`);
+        }
+
+        updateBottomBar();
+      });
+    });
+
+    function launchConfetti() {
+      const colors = ['#ff4ff0', '#20d8ff', '#44e38d', '#ffd86b', '#ff6b8f', '#ffffff'];
+
+      for (let i = 0; i < 120; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * 0.35) + 's';
+        piece.style.width = (8 + Math.random() * 6) + 'px';
+        piece.style.height = (12 + Math.random() * 12) + 'px';
+        successScreen.appendChild(piece);
+
+        setTimeout(() => piece.remove(), 2800);
+      }
+    }
+
+    continueBtn.addEventListener('click', () => {
+      if (selectedFigures.size === 0) return;
+
+      loadingOverlay.classList.add('show');
+      progressFill.style.width = '0%';
+      runner.style.left = '0%';
+      progressText.textContent = '0%';
+
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.random() * 8 + 3;
+        if (progress >= 100) progress = 100;
+
+        progressFill.style.width = progress + '%';
+        runner.style.left = progress + '%';
+        progressText.textContent = Math.round(progress);
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            loadingOverlay.classList.remove('show');
+            successScreen.classList.add('show');
+            launchConfetti();
+          }, 350);
+        }
+      }, 120);
+    });
+
+    successScreen.addEventListener('click', () => {
+      successScreen.classList.remove('show');
+    });
+
+    updateBottomBar();
+  </script>
+</body>
+</html>
